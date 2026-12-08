@@ -1,23 +1,35 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+export const TOKEN_STORAGE_KEY = 'geoassist_token';
 
 /**
  * Execute an HTTP request against the GeoAssist backend API.
+ * Automatically injects the stored Bearer JWT when present.
  * @param {string} path
  * @param {RequestInit} [options]
  */
 export async function apiRequest(path, options = {}) {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
     ...options,
+    headers,
   });
 
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const message = data?.error?.message || `Erreur HTTP ${response.status}`;
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    error.details = data?.error?.details || null;
+    throw error;
   }
 
   return data;
@@ -25,4 +37,15 @@ export async function apiRequest(path, options = {}) {
 
 export function checkApiHealth() {
   return apiRequest('/health');
+}
+
+export function loginRequest(credentials) {
+  return apiRequest('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  });
+}
+
+export function getMeRequest() {
+  return apiRequest('/auth/me');
 }
