@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { checkApiHealth } from '../services/api';
+import GeoMap from '../components/GeoMap';
 
 export default function HomePage() {
   const [apiStatus, setApiStatus] = useState('Vérification...');
@@ -32,9 +33,10 @@ export default function HomePage() {
           Plateforme de signalement de pannes géolocalisées et de prise en charge
           d&apos;interventions terrain par proximité.
         </p>
-        <div className="status-card">
+        <div className="status-card" style={{ marginBottom: '1.5rem' }}>
           <strong>Statut API :</strong> <span>{apiStatus}</span>
         </div>
+        <GeoMap height="280px" />
       </section>
     </main>
   );
