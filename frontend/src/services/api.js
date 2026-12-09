@@ -49,3 +49,30 @@ export function loginRequest(credentials) {
 export function getMeRequest() {
   return apiRequest('/auth/me');
 }
+
+export function getSecteursRequest(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.actif !== undefined) {
+    qs.set('actif', String(params.actif));
+  }
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return apiRequest(`/secteurs${suffix}`);
+}
+
+export function getSitesRequest() {
+  return apiRequest('/sites');
+}
+
+export function createSiteRequest(payload) {
+  return apiRequest('/sites', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateSiteRequest(siteId, payload) {
+  return apiRequest(`/sites/${siteId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
