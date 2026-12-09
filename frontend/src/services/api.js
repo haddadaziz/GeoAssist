@@ -95,3 +95,17 @@ export function getInterventionsRequest(filters = {}) {
 export function getInterventionByIdRequest(id) {
   return apiRequest(`/interventions/${id}`);
 }
+
+export function updateTechPositionRequest(position) {
+  return apiRequest('/techniciens/me/position', {
+    method: 'PATCH',
+    body: JSON.stringify({ position }),
+  });
+}
+
+export function updateTechDisponibiliteRequest(disponible) {
+  return apiRequest('/techniciens/me/disponibilite', {
+    method: 'PATCH',
+    body: JSON.stringify({ disponible }),
+  });
+}
