@@ -76,3 +76,22 @@ export function updateSiteRequest(siteId, payload) {
     body: JSON.stringify(payload),
   });
 }
+
+export function createInterventionRequest(payload) {
+  return apiRequest('/interventions', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getInterventionsRequest(filters = {}) {
+  const qs = new URLSearchParams();
+  if (filters.statut) qs.set('statut', filters.statut);
+  if (filters.secteur) qs.set('secteur', filters.secteur);
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return apiRequest(`/interventions${suffix}`);
+}
+
+export function getInterventionByIdRequest(id) {
+  return apiRequest(`/interventions/${id}`);
+}

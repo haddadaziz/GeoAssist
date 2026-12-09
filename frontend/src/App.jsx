@@ -12,6 +12,7 @@ import ClientStatsPage from './pages/client/ClientStatsPage';
 import TechPositionPage from './pages/technicien/TechPositionPage';
 import TechNearbyPage from './pages/technicien/TechNearbyPage';
 import TechMissionsPage from './pages/technicien/TechMissionsPage';
+import InterventionDetailPage from './pages/InterventionDetailPage';
 
 function RootRedirect() {
   const { isAuthenticated, user, loading } = useAuth();
@@ -44,6 +45,10 @@ export default function App() {
               <Route path="/technicien/position" element={<TechPositionPage />} />
               <Route path="/technicien/proches" element={<TechNearbyPage />} />
               <Route path="/technicien/missions" element={<TechMissionsPage />} />
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['client', 'technicien']} />}>
+              <Route path="/interventions/:id" element={<InterventionDetailPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

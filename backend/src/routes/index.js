@@ -3,6 +3,7 @@ const { getHealth } = require('../controllers/healthController');
 const authRoutes = require('./authRoutes');
 const secteurRoutes = require('./secteurRoutes');
 const siteRoutes = require('./siteRoutes');
+const interventionRoutes = require('./interventionRoutes');
 
 const router = express.Router();
 
@@ -10,5 +11,6 @@ router.get('/health', getHealth);
 router.use('/auth', authRoutes);
 router.use('/secteurs', secteurRoutes);
 router.use('/sites', siteRoutes);
+router.use('/interventions', interventionRoutes);
 
 module.exports = router;
