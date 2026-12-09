@@ -109,3 +109,14 @@ export function updateTechDisponibiliteRequest(disponible) {
     body: JSON.stringify({ disponible }),
   });
 }
+
+export function getNearbyInterventionsRequest(rayonKm) {
+  return apiRequest(`/interventions/proches?rayonKm=${encodeURIComponent(rayonKm)}`);
+}
+
+export function claimInterventionRequest(id, rayonKm) {
+  return apiRequest(`/interventions/${id}/prise-en-charge`, {
+    method: 'PATCH',
+    body: JSON.stringify({ rayonKm }),
+  });
+}

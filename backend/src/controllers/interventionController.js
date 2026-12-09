@@ -23,8 +23,31 @@ const getInterventionById = asyncHandler(async (req, res) => {
   res.status(200).json({ intervention });
 });
 
+const getNearbyInterventions = asyncHandler(async (req, res) => {
+  const rayonKm = req.query.rayonKm !== undefined ? Number(req.query.rayonKm) : 10;
+  const interventions = await interventionService.findNearbyInterventions(req.user, rayonKm);
+  res.status(200).json({ interventions, rayonKm });
+});
+
+const claimIntervention = asyncHandler(async (req, res) => {
+  const rayonKm =
+    req.body?.rayonKm !== undefined
+      ? Number(req.body.rayonKm)
+      : req.query?.rayonKm !== undefined
+      ? Number(req.query.rayonKm)
+      : 50;
+  const intervention = await interventionService.claimIntervention(
+    req.params.id,
+    req.user,
+    rayonKm
+  );
+  res.status(200).json({ intervention });
+});
+
 module.exports = {
   createIntervention,
   listInterventions,
   getInterventionById,
+  getNearbyInterventions,
+  claimIntervention,
 };

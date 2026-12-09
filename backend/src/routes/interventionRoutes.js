@@ -45,10 +45,35 @@ router.post(
 );
 
 router.get(
+  '/proches',
+  authorize('technicien'),
+  validate([
+    query('rayonKm')
+      .optional()
+      .isFloat({ min: 0.1, max: 50 })
+      .withMessage('Le rayonKm doit être compris entre 0,1 et 50 km'),
+  ]),
+  interventionController.getNearbyInterventions
+);
+
+router.get(
   '/:id',
   validate([validateObjectIdParam('id')]),
   loadParticipantIntervention('id'),
   interventionController.getInterventionById
+);
+
+router.patch(
+  '/:id/prise-en-charge',
+  authorize('technicien'),
+  validate([
+    validateObjectIdParam('id'),
+    body('rayonKm')
+      .optional()
+      .isFloat({ min: 0.1, max: 50 })
+      .withMessage('Le rayonKm doit être compris entre 0,1 et 50 km'),
+  ]),
+  interventionController.claimIntervention
 );
 
 module.exports = router;
