@@ -134,3 +134,11 @@ export function addInterventionNoteRequest(id, texte) {
     body: JSON.stringify({ texte }),
   });
 }
+
+export function getClientStatsBySectorRequest(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.dateDebut) qs.set('dateDebut', params.dateDebut);
+  if (params.dateFin) qs.set('dateFin', params.dateFin);
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return apiRequest(`/statistiques/secteurs${suffix}`);
+}
