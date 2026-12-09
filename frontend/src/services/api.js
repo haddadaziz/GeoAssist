@@ -120,3 +120,17 @@ export function claimInterventionRequest(id, rayonKm) {
     body: JSON.stringify({ rayonKm }),
   });
 }
+
+export function updateInterventionStatusRequest(id, statut) {
+  return apiRequest(`/interventions/${id}/statut`, {
+    method: 'PATCH',
+    body: JSON.stringify({ statut }),
+  });
+}
+
+export function addInterventionNoteRequest(id, texte) {
+  return apiRequest(`/interventions/${id}/notes`, {
+    method: 'POST',
+    body: JSON.stringify({ texte }),
+  });
+}

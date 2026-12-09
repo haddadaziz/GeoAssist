@@ -241,6 +241,95 @@ async function claimIntervention(interventionId, user, rayonKm = MAX_RADIUS_KM) 
   return getInterventionDetail(updated._id);
 }
 
+const ALLOWED_STATUS_TRANSITIONS = {
+  [STATUTS.AFFECTEE]: STATUTS.EN_COURS,
+  [STATUTS.EN_COURS]: STATUTS.TERMINEE,
+};
+
+/**
+ * Transition an assigned intervention's status (Affectée -> En cours -> Terminée).
+ */
+async function updateInterventionStatus(intervention, nextStatus, user) {
+  const expectedNext = ALLOWED_STATUS_TRANSITIONS[intervention.statut];
+  if (!expectedNext || expectedNext !== nextStatus) {
+    throw AppError.conflict(
+      `Transition de statut invalide : "${intervention.statut}" -> "${nextStatus}"`
+    );
+  }
+
+  const now = new Date();
+  const setFields = { statut: nextStatus };
+  if (nextStatus === STATUTS.EN_COURS) {
+    setFields.demarreeLe = now;
+  } else if (nextStatus === STATUTS.TERMINEE) {
+    setFields.clotureeLe = now;
+  }
+
+  const updated = await Intervention.findOneAndUpdate(
+    {
+      _id: intervention._id,
+      technicien: user._id,
+      statut: intervention.statut,
+    },
+    {
+      $set: setFields,
+      $push: {
+        historique: {
+          statut: nextStatus,
+          acteur: user._id,
+          role: user.role,
+          date: now,
+          commentaire:
+            nextStatus === STATUTS.EN_COURS
+              ? 'Intervention démarrée'
+              : 'Intervention clôturée',
+        },
+      },
+    },
+    { new: true }
+  );
+
+  if (!updated) {
+    throw AppError.conflict("Impossible de mettre à jour le statut de l'intervention");
+  }
+
+  return getInterventionDetail(updated._id);
+}
+
+/**
+ * Append a journal note from a participating client or technician before closure.
+ */
+async function addInterventionNote(intervention, user, texte) {
+  if (intervention.statut === STATUTS.TERMINEE) {
+    throw AppError.conflict("Impossible d'ajouter une note après clôture de l'intervention");
+  }
+
+  const now = new Date();
+  const updated = await Intervention.findOneAndUpdate(
+    {
+      _id: intervention._id,
+      statut: { $ne: STATUTS.TERMINEE },
+    },
+    {
+      $push: {
+        notes: {
+          texte,
+          auteur: user._id,
+          role: user.role,
+          date: now,
+        },
+      },
+    },
+    { new: true, runValidators: true }
+  );
+
+  if (!updated) {
+    throw AppError.conflict("Impossible d'ajouter une note après clôture de l'intervention");
+  }
+
+  return getInterventionDetail(updated._id);
+}
+
 module.exports = {
   createIntervention,
   listUserInterventions,
@@ -249,4 +338,6 @@ module.exports = {
   buildProximityPipeline,
   findNearbyInterventions,
   claimIntervention,
+  updateInterventionStatus,
+  addInterventionNote,
 };

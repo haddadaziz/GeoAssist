@@ -1,7 +1,7 @@
 const express = require('express');
 const { body, query } = require('express-validator');
 const interventionController = require('../controllers/interventionController');
-const { STATUT_VALUES } = require('../models');
+const { STATUTS, STATUT_VALUES } = require('../models');
 const { authenticate, authorize } = require('../middlewares/auth');
 const { loadParticipantIntervention } = require('../middlewares/ownership');
 const { validate, validateObjectIdParam } = require('../middlewares/validate');
@@ -74,6 +74,33 @@ router.patch(
       .withMessage('Le rayonKm doit être compris entre 0,1 et 50 km'),
   ]),
   interventionController.claimIntervention
+);
+
+router.patch(
+  '/:id/statut',
+  authorize('technicien'),
+  validate([
+    validateObjectIdParam('id'),
+    body('statut')
+      .isIn([STATUTS.EN_COURS, STATUTS.TERMINEE])
+      .withMessage('Le nouveau statut doit être "En cours" ou "Terminée"'),
+  ]),
+  loadParticipantIntervention('id'),
+  interventionController.updateStatus
+);
+
+router.post(
+  '/:id/notes',
+  validate([
+    validateObjectIdParam('id'),
+    body('texte')
+      .isString()
+      .trim()
+      .isLength({ min: 1, max: 1000 })
+      .withMessage('La note doit contenir entre 1 et 1000 caractères'),
+  ]),
+  loadParticipantIntervention('id'),
+  interventionController.addNote
 );
 
 module.exports = router;

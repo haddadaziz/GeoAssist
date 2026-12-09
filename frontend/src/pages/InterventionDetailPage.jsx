@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import GeoMap from '../components/GeoMap';
-import { getInterventionByIdRequest } from '../services/api';
+import {
+  addInterventionNoteRequest,
+  getInterventionByIdRequest,
+} from '../services/api';
 
 export default function InterventionDetailPage() {
   const { id } = useParams();
   const [intervention, setIntervention] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [noteText, setNoteText] = useState('');
+  const [noteError, setNoteError] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -26,6 +33,27 @@ export default function InterventionDetailPage() {
     loadDetail();
   }, [loadDetail]);
 
+  const handleAddNote = async (e) => {
+    e.preventDefault();
+    const trimmed = noteText.trim();
+    if (!trimmed || trimmed.length > 1000) {
+      setNoteError('La note doit contenir entre 1 et 1000 caractères.');
+      return;
+    }
+
+    setNoteError('');
+    setSavingNote(true);
+    try {
+      const res = await addInterventionNoteRequest(id, trimmed);
+      setIntervention(res.intervention);
+      setNoteText('');
+    } catch (err) {
+      setNoteError(err.message || "Impossible d'ajouter la note");
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
   if (loading) {
     return (
       <section className="card">
@@ -41,6 +69,8 @@ export default function InterventionDetailPage() {
       </section>
     );
   }
+
+  const isClosed = intervention.statut === 'Terminée';
 
   return (
     <div>
@@ -66,6 +96,12 @@ export default function InterventionDetailPage() {
               <strong>Technicien :</strong>{' '}
               {intervention.technicien?.nom || 'En attente de prise en charge'}
             </div>
+            {intervention.clotureeLe && (
+              <div>
+                <strong>Clôturée le :</strong>{' '}
+                {new Date(intervention.clotureeLe).toLocaleString('fr-FR')}
+              </div>
+            )}
           </div>
           <GeoMap
             height="240px"
@@ -96,6 +132,29 @@ export default function InterventionDetailPage() {
 
         <section className="card">
           <h2>Journal & notes</h2>
+          {isClosed ? (
+            <p className="muted">
+              Intervention clôturée : le journal reste consultable en lecture seule.
+            </p>
+          ) : (
+            <form onSubmit={handleAddNote} className="form-stack" style={{ marginBottom: '1rem' }}>
+              {noteError && <div className="alert-error">{noteError}</div>}
+              <label className="form-field">
+                <span>Nouvelle observation ({noteText.length}/1000)</span>
+                <textarea
+                  rows={3}
+                  maxLength={1000}
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  placeholder="Ajoutez une observation terrain ou précision client..."
+                />
+              </label>
+              <button type="submit" className="btn-primary" disabled={savingNote}>
+                {savingNote ? 'Envoi...' : 'Ajouter la note'}
+              </button>
+            </form>
+          )}
+
           {intervention.notes?.length ? (
             <ul className="form-stack" style={{ listStyle: 'none', padding: 0 }}>
               {intervention.notes.map((note, idx) => (

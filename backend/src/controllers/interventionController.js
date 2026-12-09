@@ -44,10 +44,30 @@ const claimIntervention = asyncHandler(async (req, res) => {
   res.status(200).json({ intervention });
 });
 
+const updateStatus = asyncHandler(async (req, res) => {
+  const intervention = await interventionService.updateInterventionStatus(
+    req.intervention,
+    req.body.statut,
+    req.user
+  );
+  res.status(200).json({ intervention });
+});
+
+const addNote = asyncHandler(async (req, res) => {
+  const intervention = await interventionService.addInterventionNote(
+    req.intervention,
+    req.user,
+    req.body.texte
+  );
+  res.status(201).json({ intervention });
+});
+
 module.exports = {
   createIntervention,
   listInterventions,
   getInterventionById,
   getNearbyInterventions,
   claimIntervention,
+  updateStatus,
+  addNote,
 };
