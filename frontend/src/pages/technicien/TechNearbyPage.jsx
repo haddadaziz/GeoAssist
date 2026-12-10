@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, Radar, Search } from 'lucide-react';
 import GeoMap from '../../components/GeoMap';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -61,26 +62,42 @@ export default function TechNearbyPage() {
 
   return (
     <div>
-      <section className="card">
-        <h1>Demandes proches</h1>
-        <p className="muted">
-          Recherchez jusqu&apos;à 5 demandes « À prendre en charge » dans un rayon de 0,1 à 50 km.
-        </p>
+      <header className="page-header">
+        <div>
+          <div className="page-eyebrow">Espace Technicien</div>
+          <h1>Demandes proches</h1>
+          <p className="page-subtitle">
+            Jusqu&apos;à 5 interventions ouvertes dans un rayon de 0,1 à 50 km, triées par
+            distance.
+          </p>
+        </div>
+      </header>
 
-        {error && <div className="alert-error">{error}</div>}
-        {feedback && <div className="alert-success">{feedback}</div>}
+      {error && (
+        <div className="alert alert-error" role="alert">
+          <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
 
+      {feedback && (
+        <div className="alert alert-success" role="status">
+          <CheckCircle2 size={17} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+          <span>{feedback}</span>
+        </div>
+      )}
+
+      <section className="panel">
         <div
           style={{
             display: 'flex',
-            gap: '1rem',
+            gap: '1.25rem',
             alignItems: 'flex-end',
             flexWrap: 'wrap',
-            marginTop: '1rem',
           }}
         >
-          <label className="form-field" style={{ minWidth: '220px' }}>
-            <span>Rayon de recherche (km) : {rayonKm} km</span>
+          <label className="form-field" style={{ flex: '1 1 240px', maxWidth: '340px' }}>
+            <span>Rayon de recherche : {rayonKm} km</span>
             <input
               type="range"
               min="0.1"
@@ -88,11 +105,12 @@ export default function TechNearbyPage() {
               step="0.5"
               value={rayonKm}
               onChange={(e) => setRayonKm(Number(e.target.value))}
+              style={{ padding: 0, border: 'none', minHeight: '32px' }}
             />
           </label>
 
           <label className="form-field" style={{ width: '120px' }}>
-            <span>Valeur exacte</span>
+            <span>Rayon (km)</span>
             <input
               type="number"
               min="0.1"
@@ -109,16 +127,19 @@ export default function TechNearbyPage() {
             onClick={handleSearch}
             disabled={loading}
           >
-            {loading ? 'Recherche...' : 'Rechercher'}
+            <Search size={15} aria-hidden="true" />
+            <span>{loading ? 'Recherche...' : 'Rechercher'}</span>
           </button>
         </div>
       </section>
 
       <div className="grid-2">
-        <section className="card">
-          <h2>Carte des résultats</h2>
+        <section className="panel" style={{ marginBottom: 0 }}>
+          <div className="panel-header">
+            <h2>Zone de prospection</h2>
+          </div>
           <GeoMap
-            height="380px"
+            height="420px"
             technicianPosition={user?.position}
             radiusKm={rayonKm}
             interventions={results}
@@ -126,34 +147,42 @@ export default function TechNearbyPage() {
           />
         </section>
 
-        <section className="card">
-          <h2>Résultats triés par distance ({results.length})</h2>
+        <section className="panel" style={{ marginBottom: 0 }}>
+          <div className="panel-header">
+            <h2>Résultats ({results.length})</h2>
+          </div>
+
           {loading ? (
             <p className="muted">Recherche en cours...</p>
           ) : results.length === 0 ? (
-            <p className="muted">Aucune intervention disponible dans ce rayon.</p>
+            <div className="empty-state">
+              <Radar size={22} aria-hidden="true" />
+              <p>Aucune demande disponible dans un rayon de {rayonKm} km.</p>
+            </div>
           ) : (
             <div className="form-stack">
               {results.map((item) => (
-                <article key={item.id} className="status-card">
+                <article key={item.id} className="panel-muted">
                   <div
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      gap: '0.5rem',
+                      gap: '0.75rem',
                     }}
                   >
-                    <strong>{item.titre}</strong>
-                    <span className="badge">{item.distanceKm.toFixed(2)} km</span>
+                    <strong style={{ fontSize: '0.95rem' }}>{item.titre}</strong>
+                    <span className="status-badge status-progress tabular">
+                      {item.distanceKm.toFixed(2)} km
+                    </span>
                   </div>
-                  <div className="muted">
-                    Site : {item.nomDuSite} — Secteur : {item.secteur?.nom}
+                  <div className="muted text-sm" style={{ marginTop: '0.3rem' }}>
+                    {item.nomDuSite} · {item.secteur?.nom}
                   </div>
-                  <div style={{ marginTop: '0.75rem' }}>
+                  <div style={{ marginTop: '0.8rem' }}>
                     <button
                       type="button"
-                      className="btn-primary"
+                      className="btn-accent btn-sm"
                       disabled={claimingId === item.id}
                       onClick={() => handleClaim(item.id)}
                     >

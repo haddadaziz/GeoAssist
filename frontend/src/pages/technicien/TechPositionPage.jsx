@@ -1,5 +1,14 @@
 import { useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Crosshair,
+  MapPin,
+  Power,
+  Save,
+} from 'lucide-react';
 import GeoMap from '../../components/GeoMap';
+import StatusBadge from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import {
   updateTechDisponibiliteRequest,
@@ -24,8 +33,8 @@ export default function TechPositionPage() {
       setUser(res.user);
       setFeedback(
         res.user.disponible
-          ? 'Vous êtes maintenant déclaré disponible.'
-          : 'Vous êtes maintenant déclaré indisponible.'
+          ? 'Statut mis à jour : disponible.'
+          : 'Statut mis à jour : indisponible.'
       );
     } catch (err) {
       setError(err.message || 'Impossible de modifier la disponibilité');
@@ -86,7 +95,7 @@ export default function TechPositionPage() {
     try {
       const res = await updateTechPositionRequest(selectedPoint);
       setUser(res.user);
-      setFeedback('Position manuelle enregistrée.');
+      setFeedback('Position enregistrée.');
     } catch (err) {
       setError(err.message || "Erreur lors de l'enregistrement");
     } finally {
@@ -96,84 +105,110 @@ export default function TechPositionPage() {
 
   return (
     <div>
-      <section className="card">
-        <h1>Ma position & disponibilité</h1>
-        <p className="muted">
-          Déclarez votre disponibilité et mettez à jour votre position pour rechercher des
-          interventions proches.
-        </p>
+      <header className="page-header">
+        <div>
+          <div className="page-eyebrow">Espace Technicien</div>
+          <h1>Ma position & disponibilité</h1>
+          <p className="page-subtitle">
+            Déclarez votre statut et votre localisation pour accéder aux demandes proches.
+          </p>
+        </div>
+        <StatusBadge label={user?.disponible ? 'Disponible' : 'Indisponible'} />
+      </header>
 
-        {error && <div className="alert-error">{error}</div>}
-        {feedback && <div className="alert-success">{feedback}</div>}
+      {error && (
+        <div className="alert alert-error" role="alert">
+          <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
 
-        <div className="grid-2" style={{ marginTop: '1rem' }}>
-          <div className="status-card">
-            <div>
-              <strong>Disponibilité actuelle :</strong>{' '}
-              <span className="badge">
-                {user?.disponible ? 'Disponible' : 'Indisponible'}
-              </span>
-            </div>
-            <div style={{ marginTop: '0.75rem' }}>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={handleToggleDispo}
-                disabled={savingDispo}
-              >
-                {savingDispo
-                  ? 'Mise à jour...'
-                  : user?.disponible
-                  ? 'Passer indisponible'
-                  : 'Me déclarer disponible'}
-              </button>
-            </div>
+      {feedback && (
+        <div className="alert alert-success" role="status">
+          <CheckCircle2 size={17} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+          <span>{feedback}</span>
+        </div>
+      )}
+
+      <div className="grid-2" style={{ marginBottom: '1.25rem' }}>
+        <section className="panel" style={{ marginBottom: 0 }}>
+          <div className="panel-header">
+            <h2>Disponibilité</h2>
+            <StatusBadge label={user?.disponible ? 'Disponible' : 'Indisponible'} />
           </div>
+          <p className="muted text-sm" style={{ marginBottom: '1rem' }}>
+            Vous devez être disponible pour rechercher ou prendre en charge une intervention.
+          </p>
+          <button
+            type="button"
+            className={user?.disponible ? 'btn-secondary' : 'btn-accent'}
+            onClick={handleToggleDispo}
+            disabled={savingDispo}
+          >
+            <Power size={15} aria-hidden="true" />
+            <span>
+              {savingDispo
+                ? 'Mise à jour...'
+                : user?.disponible
+                ? 'Passer indisponible'
+                : 'Me déclarer disponible'}
+            </span>
+          </button>
+        </section>
 
-          <div className="status-card">
-            <div>
-              <strong>Dernière position enregistrée :</strong>{' '}
+        <section className="panel" style={{ marginBottom: 0 }}>
+          <div className="panel-header">
+            <h2>Dernière position enregistrée</h2>
+          </div>
+          <div className="panel-muted">
+            <div className="mono">
+              <MapPin size={14} style={{ verticalAlign: 'text-bottom', marginRight: '0.35rem' }} aria-hidden="true" />
               {user?.position?.coordinates
-                ? `Lon ${user.position.coordinates[0]}, Lat ${user.position.coordinates[1]}`
+                ? `${user.position.coordinates[1].toFixed(5)}, ${user.position.coordinates[0].toFixed(5)}`
                 : 'Non renseignée'}
             </div>
-            <div>
-              <strong>Horodatage :</strong>{' '}
+            <div className="muted text-sm tabular" style={{ marginTop: '0.35rem' }}>
+              Horodatage :{' '}
               {user?.positionMiseAJourLe
                 ? new Date(user.positionMiseAJourLe).toLocaleString('fr-FR')
-                : '-'}
+                : '—'}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section className="card">
-        <h2>Mettre à jour ma position</h2>
-        <p className="muted">
-          Utilisez la géolocalisation du navigateur ou cliquez sur la carte en repli manuel.
-        </p>
-
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={handleGeolocate}
-            disabled={locating || savingPos}
-          >
-            {locating ? 'Localisation...' : 'Utiliser ma position navigateur'}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={handleSaveManualPosition}
-            disabled={savingPos || !selectedPoint}
-          >
-            {savingPos ? 'Enregistrement...' : 'Enregistrer le point sélectionné'}
-          </button>
+      <section className="panel">
+        <div className="panel-header">
+          <div>
+            <h2>Mettre à jour ma localisation</h2>
+            <p className="muted text-sm">
+              Utilisez le GPS du navigateur ou cliquez sur la carte en repli manuel.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn-primary btn-sm"
+              onClick={handleGeolocate}
+              disabled={locating || savingPos}
+            >
+              <Crosshair size={15} aria-hidden="true" />
+              <span>{locating ? 'Localisation...' : 'Position navigateur'}</span>
+            </button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={handleSaveManualPosition}
+              disabled={savingPos || !selectedPoint}
+            >
+              <Save size={15} aria-hidden="true" />
+              <span>{savingPos ? 'Enregistrement...' : 'Enregistrer le point'}</span>
+            </button>
+          </div>
         </div>
 
         <GeoMap
-          height="380px"
+          height="400px"
           selectable
           selectedPoint={selectedPoint}
           onSelectPoint={setSelectedPoint}

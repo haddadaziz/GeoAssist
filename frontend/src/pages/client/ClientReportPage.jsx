@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, Building2, Send } from 'lucide-react';
 import { createInterventionRequest, getSitesRequest } from '../../services/api';
 
 export default function ClientReportPage() {
@@ -35,6 +36,8 @@ export default function ClientReportPage() {
     };
   }, []);
 
+  const selectedSite = sites.find((s) => s._id === siteId);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -54,64 +57,99 @@ export default function ClientReportPage() {
   };
 
   return (
-    <section className="card">
-      <h1>Signaler une panne</h1>
-      <p className="muted">
-        Sélectionnez un site en secteur actif pour déclencher une intervention.
-      </p>
+    <div style={{ maxWidth: '720px' }}>
+      <header className="page-header">
+        <div>
+          <div className="page-eyebrow">Espace Client</div>
+          <h1>Signaler une panne</h1>
+          <p className="page-subtitle">
+            Créez une demande géolocalisée à partir d&apos;un de vos sites en secteur actif.
+          </p>
+        </div>
+        <Link className="btn-secondary btn-sm" to="/client/interventions">
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Mes signalements</span>
+        </Link>
+      </header>
 
-      {error && <div className="alert-error">{error}</div>}
+      <section className="panel">
+        {error && (
+          <div className="alert alert-error" role="alert">
+            <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
 
-      {loadingSites ? (
-        <p className="muted">Chargement des sites...</p>
-      ) : sites.length === 0 ? (
-        <p className="muted">
-          Vous n&apos;avez aucun site éligible en secteur actif. Créez un site d&apos;abord.
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit} className="form-stack">
-          <label className="form-field">
-            <span>Site concerné</span>
-            <select required value={siteId} onChange={(e) => setSiteId(e.target.value)}>
-              {sites.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {s.nom} ({s.secteur?.nom})
-                </option>
-              ))}
-            </select>
-          </label>
+        {loadingSites ? (
+          <p className="muted">Chargement des sites éligibles...</p>
+        ) : sites.length === 0 ? (
+          <div className="empty-state">
+            <Building2 size={22} aria-hidden="true" />
+            <p>Aucun site éligible en secteur actif.</p>
+            <Link className="btn-primary btn-sm" to="/client/sites">
+              Créer un site
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="form-stack">
+            <label className="form-field">
+              <span>Site concerné</span>
+              <select required value={siteId} onChange={(e) => setSiteId(e.target.value)}>
+                {sites.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {s.nom} ({s.secteur?.nom})
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <label className="form-field">
-            <span>Titre de la panne</span>
-            <input
-              type="text"
-              required
-              minLength={3}
-              maxLength={150}
-              value={titre}
-              onChange={(e) => setTitre(e.target.value)}
-              placeholder="Ex. Fuite sur vanne principale"
-            />
-          </label>
+            {selectedSite && (
+              <div className="panel-muted text-sm">
+                <div>
+                  <strong>Adresse :</strong> {selectedSite.adresse}
+                </div>
+                <div className="muted">
+                  Secteur : <span className="mono">{selectedSite.secteur?.code}</span> —{' '}
+                  {selectedSite.secteur?.nom}
+                </div>
+              </div>
+            )}
 
-          <label className="form-field">
-            <span>Description détaillée</span>
-            <textarea
-              required
-              minLength={5}
-              maxLength={2000}
-              rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Décrivez le symptôme, l'urgence et l'accès..."
-            />
-          </label>
+            <label className="form-field">
+              <span>Titre de la panne</span>
+              <input
+                type="text"
+                required
+                minLength={3}
+                maxLength={150}
+                value={titre}
+                onChange={(e) => setTitre(e.target.value)}
+                placeholder="Ex. Fuite sur vanne principale"
+              />
+            </label>
 
-          <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Envoi du signalement...' : 'Signaler la panne'}
-          </button>
-        </form>
-      )}
-    </section>
+            <label className="form-field">
+              <span>Description détaillée</span>
+              <textarea
+                required
+                minLength={5}
+                maxLength={2000}
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Symptômes constatés, impact et consignes d'accès..."
+              />
+            </label>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="submit" className="btn-primary" disabled={submitting}>
+                <Send size={15} aria-hidden="true" />
+                <span>{submitting ? 'Création en cours...' : 'Envoyer le signalement'}</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
+    </div>
   );
 }

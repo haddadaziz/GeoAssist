@@ -27,10 +27,6 @@ function createDotIcon(className, size = 16) {
   });
 }
 
-/**
- * Reusable Leaflet map component supporting point selection, site markers,
- * intervention markers with distance labels, and technician position + radius.
- */
 export default function GeoMap({
   center = [48.8566, 2.3522],
   zoom = 12,
@@ -117,8 +113,8 @@ export default function GeoMap({
       if (Number.isFinite(radiusKm) && radiusKm > 0) {
         L.circle(techLatLng, {
           radius: radiusKm * 1000,
-          color: '#7c3aed',
-          fillColor: '#7c3aed',
+          color: '#0d9488',
+          fillColor: '#0d9488',
           fillOpacity: 0.08,
           weight: 1.5,
         }).addTo(layerGroup);

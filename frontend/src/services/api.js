@@ -1,12 +1,6 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 export const TOKEN_STORAGE_KEY = 'geoassist_token';
 
-/**
- * Execute an HTTP request against the GeoAssist backend API.
- * Automatically injects the stored Bearer JWT when present.
- * @param {string} path
- * @param {RequestInit} [options]
- */
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem(TOKEN_STORAGE_KEY);
   const headers = {

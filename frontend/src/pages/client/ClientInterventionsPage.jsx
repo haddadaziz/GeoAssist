@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AlertCircle, ClipboardList, ExternalLink, Plus } from 'lucide-react';
+import StatusBadge from '../../components/StatusBadge';
 import { getInterventionsRequest, getSecteursRequest } from '../../services/api';
 
 const STATUT_OPTIONS = [
@@ -42,11 +44,22 @@ export default function ClientInterventionsPage() {
 
   return (
     <div>
-      <section className="card">
-        <h1>Mes signalements</h1>
-        <p className="muted">Filtrez vos demandes d&apos;intervention par statut et secteur.</p>
+      <header className="page-header">
+        <div>
+          <div className="page-eyebrow">Espace Client</div>
+          <h1>Mes signalements</h1>
+          <p className="page-subtitle">
+            Consultez et filtrez vos demandes d&apos;intervention par statut et secteur.
+          </p>
+        </div>
+        <Link className="btn-primary" to="/client/signaler">
+          <Plus size={16} aria-hidden="true" />
+          <span>Signaler une panne</span>
+        </Link>
+      </header>
 
-        <div className="grid-2" style={{ marginTop: '1rem' }}>
+      <section className="panel">
+        <div className="grid-2">
           <label className="form-field">
             <span>Statut</span>
             <select value={statut} onChange={(e) => setStatut(e.target.value)}>
@@ -73,45 +86,75 @@ export default function ClientInterventionsPage() {
         </div>
       </section>
 
-      <section className="card">
-        {error && <div className="alert-error">{error}</div>}
+      <section className="panel">
+        <div className="panel-header">
+          <h2>Historique des demandes ({interventions.length})</h2>
+          {(statut || secteur) && (
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              onClick={() => {
+                setStatut('');
+                setSecteur('');
+              }}
+            >
+              Réinitialiser les filtres
+            </button>
+          )}
+        </div>
+
+        {error && (
+          <div className="alert alert-error" role="alert">
+            <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
         {loading ? (
           <p className="muted">Chargement des signalements...</p>
         ) : interventions.length === 0 ? (
-          <p className="muted">Aucun signalement ne correspond à ces filtres.</p>
+          <div className="empty-state">
+            <ClipboardList size={22} aria-hidden="true" />
+            <p>Aucun signalement ne correspond à ces filtres.</p>
+          </div>
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Titre</th>
-                <th>Site</th>
-                <th>Secteur</th>
-                <th>Statut</th>
-                <th>Technicien</th>
-                <th>Créée le</th>
-                <th>Détail</th>
-              </tr>
-            </thead>
-            <tbody>
-              {interventions.map((item) => (
-                <tr key={item._id}>
-                  <td>{item.titre}</td>
-                  <td>{item.site?.nom || '-'}</td>
-                  <td>{item.secteur?.nom || '-'}</td>
-                  <td>
-                    <span className="badge">{item.statut}</span>
-                  </td>
-                  <td>{item.technicien?.nom || 'Non affecté'}</td>
-                  <td>{new Date(item.createdAt).toLocaleString('fr-FR')}</td>
-                  <td>
-                    <Link className="btn-secondary" to={`/interventions/${item._id}`}>
-                      Voir
-                    </Link>
-                  </td>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Site</th>
+                  <th>Secteur</th>
+                  <th>Statut</th>
+                  <th>Technicien</th>
+                  <th>Créée le</th>
+                  <th style={{ textAlign: 'right' }}>Détail</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {interventions.map((item) => (
+                  <tr key={item._id}>
+                    <td style={{ fontWeight: 500 }}>{item.titre}</td>
+                    <td>{item.site?.nom || '-'}</td>
+                    <td className="muted">{item.secteur?.nom || '-'}</td>
+                    <td>
+                      <StatusBadge label={item.statut} />
+                    </td>
+                    <td>{item.technicien?.nom || <span className="muted">En attente</span>}</td>
+                    <td className="tabular text-sm muted">
+                      {new Date(item.createdAt).toLocaleDateString('fr-FR')}
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <Link className="btn-secondary btn-sm" to={`/interventions/${item._id}`}>
+                        <span>Ouvrir</span>
+                        <ExternalLink size={13} aria-hidden="true" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>
