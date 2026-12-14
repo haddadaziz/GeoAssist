@@ -28,9 +28,10 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/login" element={<LoginPage />} />
+
           <Route element={<Layout />}>
             <Route path="/" element={<RootRedirect />} />
-            <Route path="/login" element={<LoginPage />} />
 
             <Route element={<ProtectedRoute allowedRoles={['client']} />}>
               <Route path="/client" element={<Navigate to="/client/sites" replace />} />

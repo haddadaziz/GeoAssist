@@ -5,12 +5,12 @@ import {
   Building2,
   ClipboardList,
   LogOut,
-  MapPin,
   Navigation,
   Radar,
   Wrench,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import BrandLogo from './BrandLogo';
 
 function getInitials(name = '') {
   return name
@@ -36,10 +36,7 @@ export default function Layout() {
         <header className="topbar">
           <div className="topbar-inner">
             <Link className="brand-mark" to="/">
-              <span className="brand-icon" aria-hidden="true">
-                <MapPin size={16} strokeWidth={2} />
-              </span>
-              <span>GeoAssist</span>
+              <BrandLogo />
             </Link>
             <Link className="btn-primary btn-sm" to="/login">
               Connexion
@@ -73,10 +70,7 @@ export default function Layout() {
         <div className="sidebar-top">
           <div className="sidebar-header">
             <Link className="brand-mark" to="/">
-              <span className="brand-icon" aria-hidden="true">
-                <MapPin size={16} strokeWidth={2} />
-              </span>
-              <span>GeoAssist</span>
+              <BrandLogo />
             </Link>
           </div>
 
@@ -128,10 +122,7 @@ export default function Layout() {
         <header className="mobile-bar">
           <div className="mobile-bar-top">
             <Link className="brand-mark" to="/">
-              <span className="brand-icon" aria-hidden="true">
-                <MapPin size={16} strokeWidth={2} />
-              </span>
-              <span>GeoAssist</span>
+              <BrandLogo />
             </Link>
             <button
               type="button"

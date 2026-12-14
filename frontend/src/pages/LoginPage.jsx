@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, MapPin } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getRoleHomePath } from '../components/ProtectedRoute';
+import BrandLogo from '../components/BrandLogo';
 
 export default function LoginPage() {
   const { isAuthenticated, user, login } = useAuth();
@@ -32,20 +33,11 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemo = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setMotDePasse(demoPass);
-    setError('');
-  };
-
   return (
-    <main className="auth-container">
+    <main className="auth-container" style={{ minHeight: '100vh' }}>
       <section className="auth-panel">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem' }}>
-          <span className="brand-icon" aria-hidden="true">
-            <MapPin size={16} strokeWidth={2} />
-          </span>
-          <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>GeoAssist</span>
+        <div style={{ marginBottom: '1.25rem' }}>
+          <BrandLogo size={30} />
         </div>
 
         <h1>Connexion</h1>
@@ -103,28 +95,6 @@ export default function LoginPage() {
             {submitting ? 'Connexion en cours...' : 'Se connecter'}
           </button>
         </form>
-
-        <div className="demo-box">
-          <span className="muted" style={{ fontSize: '0.78rem' }}>
-            Comptes de démonstration (seed) :
-          </span>
-          <div className="demo-actions">
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => fillDemo('client1@geoassist.fr', 'Client123!')}
-            >
-              Client 1
-            </button>
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => fillDemo('tech1@geoassist.fr', 'Tech123!')}
-            >
-              Technicien 1
-            </button>
-          </div>
-        </div>
       </section>
     </main>
   );
