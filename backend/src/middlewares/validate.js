@@ -1,9 +1,6 @@
 const { validationResult, param, body } = require('express-validator');
 const AppError = require('../utils/AppError');
 
-/**
- * Collect express-validator errors and forward a 400 AppError if any exist.
- */
 function handleValidationErrors(req, res, next) {
   const result = validationResult(req);
   if (result.isEmpty()) {
@@ -18,26 +15,15 @@ function handleValidationErrors(req, res, next) {
   return next(AppError.badRequest('Données de requête invalides', details));
 }
 
-/**
- * Run validation chains and enforce handleValidationErrors at the end.
- * @param {Array} chains
- */
 function validate(chains) {
   return [...chains, handleValidationErrors];
 }
 
-/**
- * Validate a MongoDB ObjectId route parameter.
- * @param {string} paramName
- */
+
 function validateObjectIdParam(paramName = 'id') {
   return param(paramName).isMongoId().withMessage(`Paramètre "${paramName}" invalide`);
 }
 
-/**
- * Reusable express-validator rules for a GeoJSON Point field.
- * @param {string} field
- */
 function geoPointValidation(field = 'location') {
   return [
     body(field).isObject().withMessage(`"${field}" doit être un objet GeoJSON Point`),

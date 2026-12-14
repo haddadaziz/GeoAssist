@@ -7,10 +7,6 @@ const MAX_PROXIMITY_RESULTS = 5;
 const MIN_RADIUS_KM = 0.1;
 const MAX_RADIUS_KM = 50;
 
-/**
- * Create a new intervention for a client's site in an active sector.
- * Copies site coordinates into intervention.location and initializes history.
- */
 async function createIntervention(clientId, { siteId, titre, description }) {
   const site = await Site.findById(siteId).populate('secteur');
   if (!site) {
@@ -51,9 +47,6 @@ async function createIntervention(clientId, { siteId, titre, description }) {
     .populate('secteur', 'code nom actif');
 }
 
-/**
- * List interventions scoped to the authenticated user's role with optional status & sector filters.
- */
 async function listUserInterventions(user, filters = {}) {
   const query = {};
   if (user.role === 'client') {
@@ -77,9 +70,6 @@ async function listUserInterventions(user, filters = {}) {
     .sort({ createdAt: -1 });
 }
 
-/**
- * Hydrate full intervention detail for a verified participant.
- */
 async function getInterventionDetail(interventionId) {
   return Intervention.findById(interventionId)
     .populate('site', 'nom adresse location')
@@ -90,10 +80,6 @@ async function getInterventionDetail(interventionId) {
     .populate('notes.auteur', 'nom role');
 }
 
-/**
- * Ensure a technician is eligible to search or claim interventions:
- * must be available, have a recorded GeoJSON position, and have no active mission.
- */
 async function assertTechnicianEligible(user) {
   if (!user.disponible) {
     throw AppError.conflict('Vous devez être disponible pour accéder aux demandes proches');
@@ -101,6 +87,7 @@ async function assertTechnicianEligible(user) {
   if (!user.position || !Array.isArray(user.position.coordinates) || user.position.coordinates.length !== 2) {
     throw AppError.badRequest("Veuillez d'abord enregistrer votre position");
   }
+  
   const activeMission = await Intervention.exists({
     technicien: user._id,
     statut: { $in: [STATUTS.AFFECTEE, STATUTS.EN_COURS] },
@@ -110,9 +97,6 @@ async function assertTechnicianEligible(user) {
   }
 }
 
-/**
- * Build the MongoDB $geoNear aggregation pipeline for nearby open interventions.
- */
 function buildProximityPipeline(position, rayonKm) {
   return [
     {
@@ -168,9 +152,6 @@ function buildProximityPipeline(position, rayonKm) {
   ];
 }
 
-/**
- * Find up to 5 open interventions within rayonKm sorted by ascending distance.
- */
 async function findNearbyInterventions(user, rayonKm) {
   if (typeof rayonKm !== 'number' || Number.isNaN(rayonKm) || rayonKm < MIN_RADIUS_KM || rayonKm > MAX_RADIUS_KM) {
     throw AppError.badRequest(`Le rayon doit être compris entre ${MIN_RADIUS_KM} et ${MAX_RADIUS_KM} km`);
@@ -182,9 +163,6 @@ async function findNearbyInterventions(user, rayonKm) {
   return Intervention.aggregate(pipeline);
 }
 
-/**
- * Atomically claim an open intervention for an eligible technician within radius.
- */
 async function claimIntervention(interventionId, user, rayonKm = MAX_RADIUS_KM) {
   if (typeof rayonKm !== 'number' || Number.isNaN(rayonKm) || rayonKm < MIN_RADIUS_KM || rayonKm > MAX_RADIUS_KM) {
     throw AppError.badRequest(`Le rayon doit être compris entre ${MIN_RADIUS_KM} et ${MAX_RADIUS_KM} km`);
@@ -246,9 +224,6 @@ const ALLOWED_STATUS_TRANSITIONS = {
   [STATUTS.EN_COURS]: STATUTS.TERMINEE,
 };
 
-/**
- * Transition an assigned intervention's status (Affectée -> En cours -> Terminée).
- */
 async function updateInterventionStatus(intervention, nextStatus, user) {
   const expectedNext = ALLOWED_STATUS_TRANSITIONS[intervention.statut];
   if (!expectedNext || expectedNext !== nextStatus) {
@@ -296,9 +271,6 @@ async function updateInterventionStatus(intervention, nextStatus, user) {
   return getInterventionDetail(updated._id);
 }
 
-/**
- * Append a journal note from a participating client or technician before closure.
- */
 async function addInterventionNote(intervention, user, texte) {
   if (intervention.statut === STATUTS.TERMINEE) {
     throw AppError.conflict("Impossible d'ajouter une note après clôture de l'intervention");

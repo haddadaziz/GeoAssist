@@ -143,13 +143,11 @@ const interventionSchema = new mongoose.Schema(
   }
 );
 
-// Mandatory 2dsphere index for $geoNear proximity queries
 interventionSchema.index({ location: '2dsphere' });
 interventionSchema.index({ client: 1, statut: 1, secteur: 1 });
 interventionSchema.index({ client: 1, createdAt: 1 });
 interventionSchema.index({ statut: 1 });
 
-// Enforce at DB level that a technician can have at most one active mission
 interventionSchema.index(
   { technicien: 1 },
   {

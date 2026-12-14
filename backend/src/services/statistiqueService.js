@@ -2,9 +2,6 @@ const mongoose = require('mongoose');
 const { Intervention, STATUTS } = require('../models');
 const AppError = require('../utils/AppError');
 
-/**
- * Parse optional date boundaries for statistics filtering.
- */
 function parsePeriodBounds(dateDebut, dateFin) {
   let start = null;
   let end = null;
@@ -33,9 +30,6 @@ function parsePeriodBounds(dateDebut, dateFin) {
   return { start, end };
 }
 
-/**
- * Build the MongoDB aggregation pipeline for client sector statistics.
- */
 function buildClientStatsPipeline(clientId, { start, end } = {}) {
   const matchStage = {
     client: new mongoose.Types.ObjectId(clientId),
@@ -107,9 +101,6 @@ function buildClientStatsPipeline(clientId, { start, end } = {}) {
   ];
 }
 
-/**
- * Aggregate intervention statistics per sector for a client over an optional period.
- */
 async function getClientStatsBySector(clientId, { dateDebut, dateFin } = {}) {
   const bounds = parsePeriodBounds(dateDebut, dateFin);
   const pipeline = buildClientStatsPipeline(clientId, bounds);

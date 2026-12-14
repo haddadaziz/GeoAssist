@@ -2,9 +2,6 @@ const { User } = require('../models');
 const { sanitizeUser } = require('./authService');
 const AppError = require('../utils/AppError');
 
-/**
- * Update the technician's GeoJSON position and timestamp atomically.
- */
 async function updatePosition(technicienId, position) {
   const now = new Date();
   const updated = await User.findByIdAndUpdate(
@@ -25,9 +22,6 @@ async function updatePosition(technicienId, position) {
   return sanitizeUser(updated);
 }
 
-/**
- * Update the technician's availability flag.
- */
 async function updateDisponibilite(technicienId, disponible) {
   const updated = await User.findByIdAndUpdate(
     technicienId,

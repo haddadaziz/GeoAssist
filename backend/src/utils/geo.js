@@ -4,9 +4,6 @@ function toRadians(deg) {
   return (deg * Math.PI) / 180;
 }
 
-/**
- * Compute spherical Haversine distance in kilometers between two [lon, lat] pairs.
- */
 function haversineDistanceKm(coordsA, coordsB) {
   const [lon1, lat1] = coordsA;
   const [lon2, lat2] = coordsB;

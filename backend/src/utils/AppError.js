@@ -1,6 +1,3 @@
-/**
- * Operational HTTP error with status code and optional structured details.
- */
 class AppError extends Error {
   constructor(statusCode, message, details = null) {
     super(message);

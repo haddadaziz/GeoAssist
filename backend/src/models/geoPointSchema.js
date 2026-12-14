@@ -1,8 +1,5 @@
 const mongoose = require('mongoose');
 
-/**
- * Reusable GeoJSON Point sub-schema with strict [longitude, latitude] bounds validation.
- */
 const geoPointSchema = new mongoose.Schema(
   {
     type: {

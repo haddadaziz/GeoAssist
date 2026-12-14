@@ -1,15 +1,9 @@
 const AppError = require('../utils/AppError');
 
-/**
- * Forward unmatched routes as a 404 AppError.
- */
 function notFound(req, res, next) {
   next(AppError.notFound(`Route introuvable : ${req.originalUrl}`));
 }
 
-/**
- * Normalize Mongoose, JWT, and operational errors into consistent HTTP JSON responses.
- */
 function normalizeError(err) {
   if (err instanceof AppError) {
     return err;
@@ -40,10 +34,6 @@ function normalizeError(err) {
   return new AppError(err?.statusCode || 500, err?.message || 'Erreur interne du serveur');
 }
 
-/**
- * Global Express error handling middleware.
- */
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
   const normalized = normalizeError(err);
   const payload = {

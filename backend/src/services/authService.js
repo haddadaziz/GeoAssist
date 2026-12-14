@@ -4,9 +4,7 @@ const env = require('../config/env');
 const { User } = require('../models');
 const AppError = require('../utils/AppError');
 
-/**
- * Strip sensitive fields from a User document.
- */
+
 function sanitizeUser(user) {
   return {
     id: user._id,
@@ -19,9 +17,6 @@ function sanitizeUser(user) {
   };
 }
 
-/**
- * Authenticate a user by email/password and issue a signed JWT.
- */
 async function login({ email, motDePasse }) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   const user = await User.findOne({ email: normalizedEmail }).select('+motDePasse');

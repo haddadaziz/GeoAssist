@@ -1,9 +1,6 @@
 const { Site, Secteur, Intervention } = require('../models');
 const AppError = require('../utils/AppError');
 
-/**
- * List all sites owned by the given client, enriched with whether they have interventions.
- */
 async function listClientSites(clientId) {
   const sites = await Site.find({ client: clientId })
     .populate('secteur', 'code nom actif')
@@ -22,9 +19,6 @@ async function listClientSites(clientId) {
   });
 }
 
-/**
- * Verify sector exists and is active.
- */
 async function assertActiveSecteur(secteurId) {
   const secteur = await Secteur.findById(secteurId);
   if (!secteur || !secteur.actif) {
@@ -33,9 +27,6 @@ async function assertActiveSecteur(secteurId) {
   return secteur;
 }
 
-/**
- * Create a new geolocated site owned by clientId.
- */
 async function createSite(clientId, payload) {
   await assertActiveSecteur(payload.secteur);
 
@@ -50,9 +41,7 @@ async function createSite(clientId, payload) {
   return Site.findById(site._id).populate('secteur', 'code nom actif');
 }
 
-/**
- * Update site fields; freeze location and secteur once an intervention exists on the site.
- */
+
 async function updateSite(site, payload) {
   const wantsGeoChange = payload.location !== undefined;
   const wantsSecteurChange =

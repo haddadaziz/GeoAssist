@@ -4,10 +4,6 @@ const { User } = require('../models');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 
-/**
- * Extract Bearer token from Authorization header.
- * @param {import('express').Request} req
- */
 function extractBearerToken(req) {
   const header = req.headers?.authorization;
   if (!header || typeof header !== 'string') {
@@ -20,9 +16,6 @@ function extractBearerToken(req) {
   return token.trim();
 }
 
-/**
- * Verify JWT and load the authenticated user into req.user.
- */
 const authenticate = asyncHandler(async (req, res, next) => {
   const token = extractBearerToken(req);
   if (!token) {
@@ -50,10 +43,6 @@ const authenticate = asyncHandler(async (req, res, next) => {
   next();
 });
 
-/**
- * Restrict route access to users matching one of the allowed roles.
- * @param {...string} roles
- */
 function authorize(...roles) {
   return (req, res, next) => {
     if (!req.user) {

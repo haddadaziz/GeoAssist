@@ -2,9 +2,7 @@ const { Site, Intervention } = require('../models');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 
-/**
- * Ensure the given site belongs to the user ID.
- */
+
 function assertSiteOwnership(site, userId) {
   const ownerId = site.client?._id ? site.client._id.toString() : site.client?.toString();
   if (ownerId !== userId.toString()) {
@@ -12,9 +10,6 @@ function assertSiteOwnership(site, userId) {
   }
 }
 
-/**
- * Ensure the user participates in the intervention (client owner or assigned technician).
- */
 function assertInterventionParticipant(intervention, user) {
   const userId = user._id.toString();
   if (user.role === 'client') {
@@ -40,9 +35,6 @@ function assertInterventionParticipant(intervention, user) {
   throw AppError.forbidden('Accès refusé');
 }
 
-/**
- * Load a Site by ID param and verify ownership by req.user.
- */
 function loadOwnedSite(paramName = 'id') {
   return asyncHandler(async (req, res, next) => {
     const site = await Site.findById(req.params[paramName]);
@@ -55,9 +47,6 @@ function loadOwnedSite(paramName = 'id') {
   });
 }
 
-/**
- * Load an Intervention by ID param and verify participation by req.user.
- */
 function loadParticipantIntervention(paramName = 'id') {
   return asyncHandler(async (req, res, next) => {
     const intervention = await Intervention.findById(req.params[paramName]);
