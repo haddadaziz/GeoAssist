@@ -52,7 +52,7 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
       .expect(200);
     expect(sitesRes.body.sites).toHaveLength(4);
 
-    const client2Site = seeded.sites.find((s) => s.nom === 'Plateforme Noisy');
+    const client2Site = seeded.sites.find((s) => s.nom === 'Plateforme Témara');
     await request(app)
       .patch(`/api/sites/${client2Site._id}`)
       .set('Authorization', `Bearer ${client1Token}`)
@@ -61,19 +61,19 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
   });
 
   it('freezes site coordinates and sector after signalement while keeping nom editable', async () => {
-    const site1 = seeded.sites.find((s) => s.nom === 'Entrepôt République');
+    const site1 = seeded.sites.find((s) => s.nom === 'Agence Agdal');
     await request(app)
       .patch(`/api/sites/${site1._id}`)
       .set('Authorization', `Bearer ${client1Token}`)
-      .send({ location: { type: 'Point', coordinates: [2.4, 48.8] } })
+      .send({ location: { type: 'Point', coordinates: [-6.84, 34.01] } })
       .expect(409);
 
     const okRes = await request(app)
       .patch(`/api/sites/${site1._id}`)
       .set('Authorization', `Bearer ${client1Token}`)
-      .send({ nom: 'Entrepôt République Rénové' })
+      .send({ nom: 'Agence Agdal Rénovée' })
       .expect(200);
-    expect(okRes.body.site.nom).toBe('Entrepôt République Rénové');
+    expect(okRes.body.site.nom).toBe('Agence Agdal Rénovée');
   });
 
   it('executes real $geoNear proximity search sorted ascending, capped at 5, excluding faraway and claimed', async () => {
@@ -88,11 +88,10 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
       .get('/api/interventions/proches?rayonKm=50')
       .set('Authorization', `Bearer ${tech1Token}`)
       .expect(200);
-    // 5 open in IDF (Lyon ~392km excluded, Noisy taken excluded)
     expect(r50.body.interventions).toHaveLength(5);
     const distances = r50.body.interventions.map((i) => i.distanceKm);
     expect(distances).toEqual([...distances].sort((a, b) => a - b));
-    expect(r50.body.interventions.some((i) => i.titre === 'Intervention distante Lyon')).toBe(false);
+    expect(r50.body.interventions.some((i) => i.titre === 'Intervention distante Marrakech')).toBe(false);
   });
 
   it('computes real client sector statistics including inactive sectors and resolution delay average', async () => {
@@ -101,7 +100,7 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
       .set('Authorization', `Bearer ${client1Token}`)
       .expect(200);
 
-    const nord = res.body.statistiques.find((s) => s.code === 'IDF-NORD');
+    const nord = res.body.statistiques.find((s) => s.code === 'RBT-CENTRE');
     expect(nord.total).toBe(5);
     expect(nord.terminees).toBe(2);
     expect(nord.delaiMoyenMinutes).toBeCloseTo(60, 0);
@@ -111,7 +110,7 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
     expect(oldZone.actif).toBe(false);
     expect(oldZone.total).toBe(1);
 
-    const sud = res.body.statistiques.find((s) => s.code === 'IDF-SUD');
+    const sud = res.body.statistiques.find((s) => s.code === 'RBT-SUD');
     expect(sud.total).toBe(1);
     expect(sud.terminees).toBe(0);
     expect(sud.delaiMoyenMinutes).toBeNull();
@@ -120,14 +119,12 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
   it('prevents concurrent claim (200 + 409) and completes full mission lifecycle with notes', async () => {
     const openItem = seeded.interventions.find((i) => i.titre === 'Fuite vanne principale');
 
-    // Make tech2 available in Paris temporarily for race condition test? tech2 already has active mission -> 409!
     await request(app)
       .patch(`/api/interventions/${openItem._id}/prise-en-charge`)
       .set('Authorization', `Bearer ${tech2Token}`)
       .send({ rayonKm: 50 })
       .expect(409);
 
-    // Simulate concurrent double-click by tech1
     const [resA, resB] = await Promise.all([
       request(app)
         .patch(`/api/interventions/${openItem._id}/prise-en-charge`)
@@ -141,14 +138,12 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
     const statuses = [resA.status, resB.status].sort();
     expect(statuses).toEqual([200, 409]);
 
-    // Closing directly from Affectée -> 409
     await request(app)
       .patch(`/api/interventions/${openItem._id}/statut`)
       .set('Authorization', `Bearer ${tech1Token}`)
       .send({ statut: STATUTS.TERMINEE })
       .expect(409);
 
-    // Start -> add note -> Close -> note refused after closure
     await request(app)
       .patch(`/api/interventions/${openItem._id}/statut`)
       .set('Authorization', `Bearer ${tech1Token}`)
@@ -176,7 +171,6 @@ describe('Functional acceptance suite on real MongoDB & seed dataset (GEOAS-32, 
       .send({ texte: 'Trop tard' })
       .expect(409);
 
-    // Client2 cannot read client1's intervention
     await request(app)
       .get(`/api/interventions/${openItem._id}`)
       .set('Authorization', `Bearer ${client2Token}`)

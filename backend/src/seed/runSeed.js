@@ -13,7 +13,7 @@ async function main() {
     console.log('Comptes de test :');
     console.log('  Client 1    : client1@geoassist.fr / Client123!');
     console.log('  Client 2    : client2@geoassist.fr / Client123!');
-    console.log('  Technicien 1: tech1@geoassist.fr / Tech123! (disponible, Paris)');
+    console.log('  Technicien 1: tech1@geoassist.fr / Tech123! (disponible, Rabat)');
     console.log('  Technicien 2: tech2@geoassist.fr / Tech123! (indisponible, mission active)');
     await mongoose.disconnect();
     process.exit(0);

@@ -1,10 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { User, Secteur, Site, Intervention, STATUTS } = require('../models');
 
-/**
- * Populate MongoDB with a deterministic demo & acceptance dataset:
- * 2 clients, 2 technicians, 3 sectors (1 inactive), 6 sites, 10 interventions.
- */
 async function seedDatabase({ clearExisting = true } = {}) {
   if (clearExisting) {
     await Promise.all([
@@ -40,7 +36,7 @@ async function seedDatabase({ clearExisting = true } = {}) {
       motDePasse: techHash,
       role: 'technicien',
       disponible: true,
-      position: { type: 'Point', coordinates: [2.3522, 48.8566] }, // Paris Châtelet
+      position: { type: 'Point', coordinates: [-6.8365, 34.0209] },
       positionMiseAJourLe: now,
     },
     {
@@ -49,59 +45,59 @@ async function seedDatabase({ clearExisting = true } = {}) {
       motDePasse: techHash,
       role: 'technicien',
       disponible: false,
-      position: { type: 'Point', coordinates: [4.8357, 45.764] }, // Lyon
+      position: { type: 'Point', coordinates: [-7.9811, 31.6295] },
       positionMiseAJourLe: now,
     },
   ]);
 
   const [secteurNord, secteurSud, secteurInactif] = await Secteur.create([
-    { code: 'IDF-NORD', nom: 'Île-de-France Nord', actif: true, description: 'Zone nord Paris' },
-    { code: 'IDF-SUD', nom: 'Île-de-France Sud', actif: true, description: 'Zone sud Paris' },
-    { code: 'OLD-ZONE', nom: 'Ancienne Zone Ouest', actif: false, description: 'Secteur archivé' },
+    { code: 'RBT-CENTRE', nom: 'Rabat Centre & Agdal', actif: true, description: 'Zone centrale Rabat et Agdal' },
+    { code: 'RBT-SUD', nom: 'Rabat Sud & Témara', actif: true, description: 'Zone Hay Riad, Souissi et Témara' },
+    { code: 'OLD-ZONE', nom: 'Ancienne Zone Salé Ouest', actif: false, description: 'Secteur archivé' },
   ]);
 
   const [site1, site2, site3, site4, site5, site6] = await Site.create([
     {
-      nom: 'Entrepôt République',
-      adresse: '15 Place de la République, Paris',
+      nom: 'Agence Agdal',
+      adresse: '24 Avenue Fal Ould Oumeir, Agdal, Rabat',
       client: client1._id,
       secteur: secteurNord._id,
-      location: { type: 'Point', coordinates: [2.362, 48.865] }, // ~1.2 km
+      location: { type: 'Point', coordinates: [-6.8475, 34.0085] },
     },
     {
-      nom: 'Station Tolbiac',
-      adresse: '42 Rue de Tolbiac, Paris',
+      nom: 'Station Hay Riad',
+      adresse: '12 Avenue Annakhil, Hay Riad, Rabat',
       client: client1._id,
       secteur: secteurSud._id,
-      location: { type: 'Point', coordinates: [2.35, 48.828] }, // ~3.2 km
+      location: { type: 'Point', coordinates: [-6.866, 33.963] },
     },
     {
-      nom: 'Dépôt Aubervilliers',
-      adresse: '8 Avenue Victor Hugo, Aubervilliers',
+      nom: 'Dépôt Salé Tabriquet',
+      adresse: '45 Avenue Mohammed V, Tabriquet, Salé',
       client: client1._id,
       secteur: secteurNord._id,
-      location: { type: 'Point', coordinates: [2.44, 48.9] }, // ~8.0 km
+      location: { type: 'Point', coordinates: [-6.808, 34.045] },
     },
     {
-      nom: 'Ancien Site Nanterre',
-      adresse: '3 Rue des Terrasses, Nanterre',
+      nom: 'Ancien Site Océan',
+      adresse: '8 Rue de Tanger, Quartier Océan, Rabat',
       client: client1._id,
       secteur: secteurInactif._id,
-      location: { type: 'Point', coordinates: [2.25, 48.89] }, // ~8.3 km
+      location: { type: 'Point', coordinates: [-6.849, 34.022] },
     },
     {
-      nom: 'Plateforme Noisy',
-      adresse: '20 Boulevard du Levant, Noisy-le-Grand',
+      nom: 'Plateforme Témara',
+      adresse: '102 Boulevard Hassan II, Témara',
       client: client2._id,
       secteur: secteurSud._id,
-      location: { type: 'Point', coordinates: [2.55, 48.84] }, // ~14.6 km
+      location: { type: 'Point', coordinates: [-6.912, 33.927] },
     },
     {
-      nom: 'Hub Lyon Part-Dieu',
-      adresse: '120 Rue Garibaldi, Lyon',
+      nom: 'Hub Marrakech Guéliz',
+      adresse: '80 Avenue Mohammed V, Guéliz, Marrakech',
       client: client2._id,
       secteur: secteurNord._id,
-      location: { type: 'Point', coordinates: [4.8357, 45.764] }, // ~392 km
+      location: { type: 'Point', coordinates: [-7.9811, 31.6295] },
     },
   ]);
 
@@ -162,8 +158,8 @@ async function seedDatabase({ clearExisting = true } = {}) {
       createdAt: minutesAgo(80),
     },
     {
-      titre: 'Intervention distante Lyon',
-      description: 'Défaut groupe électrogène site Lyon',
+      titre: 'Intervention distante Marrakech',
+      description: 'Défaut groupe électrogène site Marrakech',
       site: site6._id,
       secteur: secteurNord._id,
       client: client2._id,
@@ -173,7 +169,7 @@ async function seedDatabase({ clearExisting = true } = {}) {
       createdAt: minutesAgo(70),
     },
     {
-      titre: 'Remplacement relais Noisy',
+      titre: 'Remplacement relais Témara',
       description: 'Relais contacteur défectueux pris en charge',
       site: site5._id,
       secteur: secteurSud._id,
@@ -230,7 +226,7 @@ async function seedDatabase({ clearExisting = true } = {}) {
       createdAt: minutesAgo(90),
     },
     {
-      titre: 'Maintenance archivée Nanterre',
+      titre: 'Maintenance archivée Océan',
       description: 'Intervention historique sur secteur désactivé depuis',
       site: site4._id,
       secteur: secteurInactif._id,

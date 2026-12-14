@@ -28,7 +28,7 @@ function createDotIcon(className, size = 16) {
 }
 
 export default function GeoMap({
-  center = [48.8566, 2.3522],
+  center = [34.0209, -6.8365],
   zoom = 12,
   height = '380px',
   selectable = false,

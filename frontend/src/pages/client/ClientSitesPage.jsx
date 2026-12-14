@@ -242,7 +242,7 @@ export default function ClientSitesPage() {
                     minLength={2}
                     value={nom}
                     onChange={(e) => setNom(e.target.value)}
-                    placeholder="Ex. Entrepôt Paris Nord"
+                    placeholder="Ex. Agence Rabat Agdal"
                   />
                 </label>
 
@@ -254,7 +254,7 @@ export default function ClientSitesPage() {
                     minLength={3}
                     value={adresse}
                     onChange={(e) => setAdresse(e.target.value)}
-                    placeholder="Ex. 12 rue de la Gare, Paris"
+                    placeholder="Ex. 24 Avenue Fal Ould Oumeir, Rabat"
                   />
                 </label>
 
